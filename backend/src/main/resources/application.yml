@@ -1,0 +1,33 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+spring:
+  datasource:
+    url: jdbc:h2:file:./data/anybook;AUTO_SERVER=TRUE
+    username: sa
+    password: ""
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:missing}
+            client-secret: ${GOOGLE_CLIENT_SECRET:missing}
+            scope: openid,email,profile
+app:
+  frontend-url: ${FRONTEND_URL:http://localhost:5173}
+  # comma-separated Google emails allowed to log in (empty = nobody)
+  allowed-emails: ${ALLOWED_EMAILS:}
+  r2:
+    account-id: ${R2_ACCOUNT_ID:}
+    access-key: ${R2_ACCESS_KEY:}
+    secret-key: ${R2_SECRET_KEY:}
+    bucket: ${R2_BUCKET:}
+    url-ttl-minutes: 30
+  translate:
+    google-api-key: ${GOOGLE_TRANSLATE_API_KEY:}
+    target: vi

@@ -1,0 +1,38 @@
+[[epic]]
+id = 1
+slug = "epic-google-login"
+title = "The owner signs in with Google"
+description = "The owner signs in with Google, only allowed emails get in, and signing out ends the session."
+covers = ["R1"]
+
+[[epic]]
+id = 2
+slug = "epic-library"
+title = "The owner manages a PDF library"
+description = "The owner imports PDFs into private storage, browses them, and deletes those not being read."
+covers = ["R2"]
+after = [{ epic = 1, needs = "a working signed-in session" }]
+
+[[epic]]
+id = 3
+slug = "epic-pdf-reader"
+title = "The owner reads PDFs in the browser"
+description = "The owner opens a book, turns pages, and resumes at the last page read."
+covers = ["R3"]
+after = [{ epic = 2, needs = "books in the library with signed file URLs" }]
+
+[[epic]]
+id = 4
+slug = "epic-progress-dashboard"
+title = "The owner sees reading progress"
+description = "The dashboard shows books, reading time, and daily activity that match what the reader recorded."
+covers = ["R4"]
+after = [{ epic = 3, needs = "reading progress recorded by the reader" }]
+
+[[epic]]
+id = 5
+slug = "epic-translate-selection"
+title = "Selected text is translated to Vietnamese"
+description = "Selecting text in the reader shows its Vietnamese translation in a floating box next to the selection."
+covers = ["R5"]
+after = [{ epic = 3, needs = "the reader's selectable text layer" }]

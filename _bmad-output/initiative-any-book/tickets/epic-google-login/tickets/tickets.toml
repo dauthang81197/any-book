@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The owner signs in with Google and nobody else gets in"
+description = "The owner signs in with Google, other emails are refused with a visible message, and signing out or an expired session returns to the login screen. A person provides Google OAuth credentials and signs in once in a browser."
+verify = "With the app running, an allowed email reaches the library, another email is refused with a message, sign out returns to the login screen, and mvn test passes."
+covers = ["R1"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
