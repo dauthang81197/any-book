@@ -1,0 +1,31 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:anybook-test;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+  flyway:
+    enabled: false # same as the default profile: Hibernate creates the in-memory schema
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: test-client-id
+            client-secret: test-client-secret
+            scope: openid,email,profile
+app:
+  frontend-url: http://localhost:5173
+  allowed-emails: owner@example.com, Other@Example.com
+  r2:
+    account-id: test
+    access-key: test
+    secret-key: test
+    bucket: test
+    url-ttl-minutes: 30
+  translate:
+    google-api-key: ""
+    target: vi

@@ -53,4 +53,5 @@ The owner can rely on any-book for daily PDF reading: every capability works end
 
 - Decision: 2026-12-02 — keep five epics, framed as verify-and-harden because the code already exists.
 - Decision: 2026-12-02 — PDF only; vocabulary list out of scope.
+- Decision: 2026-12-02 — the owner delegated review of epics 2–5; each has one story and its defaults are listed as Assumption lines in that story.
 - Assumption: "Hover to translate" in `AGENTS.md` means select-to-translate, as the brainstorm decided.

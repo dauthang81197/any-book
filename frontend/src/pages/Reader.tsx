@@ -3,7 +3,10 @@ import { Link, useParams } from 'react-router-dom'
 import ReactMarkdown from 'react-markdown'
 import 'pdfjs-dist/web/pdf_viewer.css'
 import { api, type Book } from '../api'
+import { contentBox, type Box } from '../pageBounds'
 import { pdfjs, type PDFDocumentProxy } from '../pdf'
+import Outline from '../Outline'
+import { loadOutline, type OutlineItem } from '../outlineData'
 
 interface Popup {
   x: number
@@ -11,6 +14,7 @@ interface Popup {
   text: string
   result: string | null
   error: boolean
+  notice?: string
 }
 
 export default function Reader() {
@@ -18,16 +22,23 @@ export default function Reader() {
   const [book, setBook] = useState<Book | null>(null)
   const [pdf, setPdf] = useState<PDFDocumentProxy | null>(null)
   const [page, setPage] = useState(1)
-  const [scale, setScale] = useState(1.3)
+  const [zoom, setZoom] = useState(1) // multiplier on top of "fit the pane width"
+  const [crop, setCrop] = useState(() => localStorage.getItem('crop') !== '0') // trim the page's blank margins
+  const [paneW, setPaneW] = useState(0)
   const [error, setError] = useState<string | null>(null)
   const [popup, setPopup] = useState<Popup | null>(null)
   const [showNotes, setShowNotes] = useState(false)
   const [notes, setNotes] = useState('')
   const [editing, setEditing] = useState(false)
+  const [outline, setOutline] = useState<OutlineItem[]>([])
+  const [showOutline, setShowOutline] = useState(true)
 
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const textRef = useRef<HTMLDivElement>(null)
-  const [size, setSize] = useState({ w: 0, h: 0 })
+  const wrapRef = useRef<HTMLDivElement>(null)
+  const bounds = useRef(new Map<string, Box>()) // keyed by book and page
+  // w, h: visible area; fw, fh: whole page; ox, oy: where the visible area starts
+  const [size, setSize] = useState({ w: 0, h: 0, fw: 0, fh: 0, ox: 0, oy: 0 })
 
   // ---- progress tracking: pages + active reading seconds ----
   const pageRef = useRef(1)
@@ -63,6 +74,7 @@ export default function Reader() {
         setNotes(b.notes ?? '')
         setPage(Math.min(Math.max(1, b.lastPage), doc.numPages))
         setPdf(doc)
+        loadOutline(doc).then((o) => !cancelled && setOutline(o))
       } catch (e) {
         if (!cancelled) setError((e as Error).message || 'Không mở được sách')
       }
@@ -113,12 +125,31 @@ export default function Reader() {
     ;(async () => {
       const p = await pdf.getPage(page)
       if (cancelled) return
+      // the part of the page worth showing (fractions of the page), found once per page
+      let box: Box = { x0: 0, y0: 0, x1: 1, y1: 1 }
+      if (crop) {
+        const key = `${id}:${page}`
+        const known = bounds.current.get(key)
+        box = known ?? (await contentBox(p))
+        bounds.current.set(key, box)
+        if (cancelled) return
+      }
+      const base = p.getViewport({ scale: 1 })
+      const avail = Math.max(240, paneW - 48)
+      const scale = Math.min(4, Math.max(0.3, (avail / (base.width * (box.x1 - box.x0))) * zoom))
       const viewport = p.getViewport({ scale })
       const dpr = window.devicePixelRatio || 1
       const canvas = canvasRef.current!
       canvas.width = Math.floor(viewport.width * dpr)
       canvas.height = Math.floor(viewport.height * dpr)
-      setSize({ w: viewport.width, h: viewport.height })
+      setSize({
+        w: viewport.width * (box.x1 - box.x0),
+        h: viewport.height * (box.y1 - box.y0),
+        fw: viewport.width,
+        fh: viewport.height,
+        ox: viewport.width * box.x0,
+        oy: viewport.height * box.y0,
+      })
       renderTask = p.render({ canvas, viewport, transform: [dpr, 0, 0, dpr, 0, 0] })
       const container = textRef.current!
       container.replaceChildren()
@@ -141,7 +172,16 @@ export default function Reader() {
       renderTask?.cancel()
       textLayer?.cancel()
     }
-  }, [pdf, page, scale])
+  }, [pdf, id, page, zoom, crop, paneW])
+
+  // keep the page fitted to the pane when the window or side panels change size
+  useEffect(() => {
+    const el = wrapRef.current
+    if (!el) return
+    const ro = new ResizeObserver(() => setPaneW(el.clientWidth))
+    ro.observe(el) // fires once right away, so no separate first measurement is needed
+    return () => ro.disconnect()
+  }, [pdf])
 
   const go = useCallback(
     (n: number) => {
@@ -167,7 +207,6 @@ export default function Reader() {
     const sel = window.getSelection()
     const text = sel?.toString().replace(/\s+/g, ' ').trim() ?? ''
     if (!sel || sel.rangeCount === 0 || text.length < 1) return void setPopup(null)
-    if (text.length > 1000) return
     const rect = sel.getRangeAt(0).getBoundingClientRect()
     const p: Popup = {
       x: Math.min(rect.left, window.innerWidth - 340),
@@ -176,6 +215,7 @@ export default function Reader() {
       result: null,
       error: false,
     }
+    if (text.length > 1000) return void setPopup({ ...p, notice: 'Đoạn chọn quá dài, hãy chọn ngắn hơn' })
     setPopup(p)
     api
       .translate(text)
@@ -196,6 +236,9 @@ export default function Reader() {
     <div className="reader">
       <div className="toolbar">
         <Link to="/">← Thư viện</Link>
+        {outline.length > 0 && (
+          <button className="btn" onClick={() => setShowOutline((v) => !v)} aria-pressed={showOutline}>Mục lục</button>
+        )}
         <strong className="title">{book.title}</strong>
         <span className="spacer" />
         <button className="btn" onClick={() => go(page - 1)} disabled={page <= 1}>‹</button>
@@ -209,16 +252,30 @@ export default function Reader() {
         />
         <span>/ {pdf.numPages}</span>
         <button className="btn" onClick={() => go(page + 1)} disabled={page >= pdf.numPages}>›</button>
-        <button className="btn" onClick={() => setScale((s) => Math.max(0.6, +(s - 0.15).toFixed(2)))}>−</button>
-        <button className="btn" onClick={() => setScale((s) => Math.min(3, +(s + 0.15).toFixed(2)))}>+</button>
+        <button className="btn" onClick={() => setZoom((z) => Math.max(0.5, +(z - 0.1).toFixed(2)))}>−</button>
+        <button className="btn" onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.1).toFixed(2)))}>+</button>
+        <button
+          className="btn"
+          aria-pressed={crop}
+          title="Cắt phần lề trắng của trang"
+          onClick={() => {
+            localStorage.setItem('crop', crop ? '0' : '1')
+            setCrop((v) => !v)
+          }}
+        >
+          Cắt lề
+        </button>
         <button className="btn" onClick={() => setShowNotes((v) => !v)}>Ghi chú</button>
       </div>
 
       <div className="body">
-        <div className="pdfwrap" onMouseUp={onMouseUp}>
+        {showOutline && outline.length > 0 && <Outline items={outline} pdf={pdf} onGo={go} />}
+        <div className="pdfwrap" ref={wrapRef} onMouseUp={onMouseUp}>
           <div className="pdfpage" style={{ width: size.w, height: size.h }}>
-            <canvas ref={canvasRef} style={{ width: size.w, height: size.h }} />
-            <div ref={textRef} className="textLayer" />
+            <div className="pdfinner" style={{ width: size.fw, height: size.fh, transform: `translate(${-size.ox}px, ${-size.oy}px)` }}>
+              <canvas ref={canvasRef} style={{ width: size.fw, height: size.fh }} />
+              <div ref={textRef} className="textLayer" />
+            </div>
           </div>
         </div>
 
@@ -247,7 +304,7 @@ export default function Reader() {
       {popup && (
         <div className="popup" style={{ left: popup.x, top: popup.y }} onMouseUp={(e) => e.stopPropagation()}>
           <div className="src">{popup.text.length > 120 ? popup.text.slice(0, 120) + '…' : popup.text}</div>
-          <div>{popup.error ? 'Không dịch được.' : (popup.result ?? 'Đang dịch…')}</div>
+          <div>{popup.notice ?? (popup.error ? 'Không dịch được.' : (popup.result ?? 'Đang dịch…'))}</div>
         </div>
       )}
     </div>

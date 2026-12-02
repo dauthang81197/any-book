@@ -9,6 +9,7 @@ export interface Book {
   lastPage: number
   status: Status
   notes: string
+  topic: string | null
   createdAt: string
   lastReadAt: string | null
   totalSeconds: number
@@ -42,6 +43,7 @@ async function req<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
   })
+  if (res.status === 401 && path !== '/me') window.dispatchEvent(new Event('auth-expired'))
   if (!res.ok) {
     let msg = res.statusText
     try {
@@ -63,13 +65,14 @@ export const api = {
   book: (id: number) => req<Book>(`/books/${id}`),
   uploadUrl: (fileName: string) =>
     req<{ objectKey: string; url: string }>('/books/upload-url', json('POST', { fileName })),
-  register: (b: { title: string; objectKey: string; fileName: string; totalPages: number }) =>
+  register: (b: { title: string; objectKey: string; fileName: string; totalPages: number; topic?: string }) =>
     req<Book>('/books', json('POST', b)),
   fileUrl: (id: number) => req<{ url: string }>(`/books/${id}/file-url`),
   progress: (id: number, page: number, totalPages: number, seconds: number, keepalive = false) =>
     req<Book>(`/books/${id}/progress`, { ...json('PUT', { page, totalPages, seconds }), keepalive }),
   setStatus: (id: number, status: Status) => req<Book>(`/books/${id}/status`, json('PUT', { status })),
   setNotes: (id: number, notes: string) => req<Book>(`/books/${id}/notes`, json('PUT', { notes })),
+  setTopic: (id: number, topic: string) => req<Book>(`/books/${id}/topic`, json('PUT', { topic })),
   remove: (id: number) => req<void>(`/books/${id}`, { method: 'DELETE' }),
   dashboard: () => req<Dashboard>('/dashboard'),
   translate: (text: string) => req<{ translation: string }>('/translate', json('POST', { text })),

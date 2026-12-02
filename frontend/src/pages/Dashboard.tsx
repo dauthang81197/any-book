@@ -16,15 +16,22 @@ function last30(daily: Data['daily']) {
 export default function Dashboard() {
   const [data, setData] = useState<Data | null>(null)
   const [books, setBooks] = useState<Book[]>([])
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    api.dashboard().then(setData)
-    api.books().then(setBooks)
+    Promise.all([api.dashboard(), api.books()])
+      .then(([d, b]) => {
+        setData(d)
+        setBooks(b)
+      })
+      .catch(() => setFailed(true))
   }, [])
 
+  if (failed) return <p className="center error">Không tải được tiến độ</p>
   if (!data) return <p className="center">Đang tải…</p>
   const days = last30(data.daily)
   const max = Math.max(60, ...days.map((d) => d.seconds))
+  const noData = data.totalBooks === 0 || (data.totalSeconds === 0 && data.daily.length === 0)
 
   return (
     <main className="page">
@@ -35,6 +42,8 @@ export default function Dashboard() {
         <div className="stat"><b>{data.finished}</b><span>Đã xong</span></div>
         <div className="stat"><b>{fmtDuration(data.totalSeconds)}</b><span>Tổng thời gian</span></div>
       </div>
+
+      {noData && <p className="muted">Chưa có dữ liệu đọc</p>}
 
       <h3>30 ngày gần nhất</h3>
       <div className="chart">

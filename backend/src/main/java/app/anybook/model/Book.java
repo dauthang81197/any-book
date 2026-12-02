@@ -17,6 +17,8 @@ public class Book {
     public int lastPage = 1;
     @Enumerated(EnumType.STRING) @Column(nullable = false) public Status status = Status.NOT_STARTED;
     @Column(length = 20000) public String notes = "";
+    /** Optional single topic used to filter the library; null = uncategorised. */
+    @Column(length = 60) public String topic;
     public Instant createdAt = Instant.now();
     public Instant lastReadAt;
     public long totalSeconds;

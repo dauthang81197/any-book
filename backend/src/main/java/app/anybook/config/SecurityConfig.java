@@ -37,7 +37,8 @@ public class SecurityConfig {
                 r -> r.getRequestURI().startsWith("/api/")))
             .oauth2Login(o -> o
                 .userInfoEndpoint(u -> u.oidcUserService(userService))
-                .defaultSuccessUrl(props.frontendUrl(), true))
+                .defaultSuccessUrl(props.frontendUrl(), true)
+                .failureHandler((req, res, ex) -> res.sendRedirect(props.frontendUrl() + "/?login_error=1")))
             .logout(l -> l.logoutUrl("/api/logout")
                 .logoutSuccessHandler((req, res, auth) -> res.setStatus(204)));
         return http.build();
@@ -49,12 +50,15 @@ public class SecurityConfig {
         OidcUserService delegate = new OidcUserService();
         return req -> {
             OidcUser user = delegate.loadUser(req);
-            String email = user.getEmail() == null ? "" : user.getEmail().toLowerCase();
-            if (!props.allowedEmailList().contains(email)) {
+            if (!isAllowed(user.getEmail(), props)) {
                 throw new OAuth2AuthenticationException(new OAuth2Error("access_denied", "Email not allowed", null));
             }
             return user;
         };
+    }
+
+    static boolean isAllowed(String email, AppProps props) {
+        return email != null && props.allowedEmailList().contains(email.toLowerCase());
     }
 
     @Bean
