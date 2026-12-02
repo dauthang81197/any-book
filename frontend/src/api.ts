@@ -72,6 +72,7 @@ export const api = {
     req<Book>(`/books/${id}/progress`, { ...json('PUT', { page, totalPages, seconds }), keepalive }),
   setStatus: (id: number, status: Status) => req<Book>(`/books/${id}/status`, json('PUT', { status })),
   setNotes: (id: number, notes: string) => req<Book>(`/books/${id}/notes`, json('PUT', { notes })),
+  setTitle: (id: number, title: string) => req<Book>(`/books/${id}/title`, json('PUT', { title })),
   setTopic: (id: number, topic: string) => req<Book>(`/books/${id}/topic`, json('PUT', { topic })),
   remove: (id: number) => req<void>(`/books/${id}`, { method: 'DELETE' }),
   dashboard: () => req<Dashboard>('/dashboard'),

@@ -38,6 +38,7 @@ public class BookController {
     record ProgressReq(int page, int totalPages, long seconds) {}
     record StatusReq(Status status) {}
     record NotesReq(@Size(max = 20000) String notes) {}
+    record TitleReq(@NotBlank @Size(max = 255) String title) {}
     record TopicReq(@Size(max = 60) String topic) {}
     record TranslateReq(@NotBlank @Size(max = 1000) String text) {}
 
@@ -131,6 +132,16 @@ public class BookController {
     public Book notes(@PathVariable Long id, @Valid @RequestBody NotesReq req, @AuthenticationPrincipal OidcUser u) {
         Book b = own(id, u);
         b.notes = req.notes() == null ? "" : req.notes();
+        return books.save(b);
+    }
+
+    /** Renames the book; the stored file and its object key are untouched. */
+    @PutMapping("/books/{id}/title")
+    public Book title(@PathVariable Long id, @Valid @RequestBody TitleReq req, @AuthenticationPrincipal OidcUser u) {
+        Book b = own(id, u);
+        String t = req.title().trim();
+        if (t.isEmpty()) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "title is blank");
+        b.title = t;
         return books.save(b);
     }
 
