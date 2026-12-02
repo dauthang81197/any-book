@@ -33,10 +33,12 @@ public class BookController {
     }
 
     record UploadReq(@NotBlank String fileName) {}
-    record RegisterReq(@NotBlank String title, @NotBlank String objectKey, String fileName, int totalPages) {}
+    record RegisterReq(@NotBlank String title, @NotBlank String objectKey, String fileName, int totalPages,
+                       @Size(max = 60) String topic) {}
     record ProgressReq(int page, int totalPages, long seconds) {}
     record StatusReq(Status status) {}
     record NotesReq(@Size(max = 20000) String notes) {}
+    record TopicReq(@Size(max = 60) String topic) {}
     record TranslateReq(@NotBlank @Size(max = 1000) String text) {}
 
     private static String email(OidcUser u) { return u.getEmail().toLowerCase(); }
@@ -77,6 +79,8 @@ public class BookController {
         b.objectKey = req.objectKey();
         b.sizeBytes = size;
         b.totalPages = req.totalPages();
+        String t = req.topic() == null ? "" : req.topic().trim();
+        b.topic = t.isEmpty() ? null : t;
         return books.save(b);
     }
 
@@ -127,6 +131,15 @@ public class BookController {
     public Book notes(@PathVariable Long id, @Valid @RequestBody NotesReq req, @AuthenticationPrincipal OidcUser u) {
         Book b = own(id, u);
         b.notes = req.notes() == null ? "" : req.notes();
+        return books.save(b);
+    }
+
+    /** Sets or clears (blank) the book's topic; surrounding spaces are trimmed. */
+    @PutMapping("/books/{id}/topic")
+    public Book topic(@PathVariable Long id, @Valid @RequestBody TopicReq req, @AuthenticationPrincipal OidcUser u) {
+        Book b = own(id, u);
+        String t = req.topic() == null ? "" : req.topic().trim();
+        b.topic = t.isEmpty() ? null : t;
         return books.save(b);
     }
 
