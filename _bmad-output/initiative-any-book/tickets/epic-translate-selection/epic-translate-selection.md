@@ -7,7 +7,7 @@ covers: [R5]
 sources: []
 companions: []
 after: []
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -20,6 +20,14 @@ Select-to-translate already exists (Reader.tsx popup, /api/translate, TranslateS
 ## Outcome
 
 The owner understands foreign text without leaving the page.
+
+## Requirements
+
+- R5 (parent R5): Selecting text in the reader shows its Vietnamese translation in a floating box next to the selection, with visible messages for failures and over-long selections.
+
+## Constraints
+
+- C4 (parent C4): A Google Translate key, if used, comes from an environment variable and is never committed.
 
 ## Done when
 

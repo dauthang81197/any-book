@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The owner sees a Vietnamese translation of selected text"
+description = "Selecting text in the reader shows its Vietnamese translation in a floating box next to the selection, and every failure shows a clear message instead of nothing or a wrong text."
+verify = "Select a sentence in an open book and see its Vietnamese translation; an over-long selection and a provider failure each show a message; mvn test passes."
+covers = ["R5"]
+after = ["3.1"]
+hitl = false
+risk = "low"
+refine = true

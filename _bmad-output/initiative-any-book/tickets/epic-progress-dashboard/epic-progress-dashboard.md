@@ -7,7 +7,7 @@ covers: [R4]
 sources: []
 companions: []
 after: []
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -20,6 +20,14 @@ The dashboard and /api/dashboard already exist. This epic proves the numbers mat
 ## Outcome
 
 The owner sees at a glance how much they have read.
+
+## Requirements
+
+- R4 (parent R4): The owner sees book counts, total reading time, the last 30 days of daily activity and per-book progress, matching what the reader recorded, with a clear empty state and a visible error.
+
+## Constraints
+
+- C3 (parent C3): Nothing here exposes storage keys; the dashboard reads only database figures.
 
 ## Done when
 

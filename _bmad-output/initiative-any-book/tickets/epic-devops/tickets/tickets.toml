@@ -1,0 +1,10 @@
+[[entry]]
+id = 1
+type = "story"
+title = "DevOps: CI/CD, Docker and PostgreSQL deploy"
+description = "Build and test on every push with GitHub Actions, package backend and frontend as Docker images, move the database from H2 to PostgreSQL, and deploy to a Linux server with Docker Compose."
+verify = "Push a commit: the workflow goes green; on the server `docker compose up -d` serves the app on its domain, a book survives a restart, and login works."
+covers = []
+hitl = true
+risk = "medium"
+refine = true

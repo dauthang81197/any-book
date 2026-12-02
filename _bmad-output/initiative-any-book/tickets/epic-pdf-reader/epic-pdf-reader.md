@@ -7,7 +7,7 @@ covers: [R3]
 sources: []
 companions: []
 after: []
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -20,6 +20,14 @@ The reader already renders pages with a text layer and saves progress (Reader.ts
 ## Outcome
 
 The owner reads a PDF in the browser and always resumes where they left off.
+
+## Requirements
+
+- R3 (parent R3): The owner reads a PDF in the browser, with page and zoom controls, and the app remembers the last page, reading time and finished state.
+
+## Constraints
+
+- C3 (parent C3): The PDF reaches the browser only through a short-lived signed URL; no R2 keys in frontend code.
 
 ## Done when
 

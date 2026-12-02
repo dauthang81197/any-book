@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The owner reads a PDF and resumes where they stopped"
+description = "The owner opens a book, turns pages and zooms, and the app remembers the last page read, the reading time and when the book is finished."
+verify = "Open a book, read several pages, leave and reopen it at the same page; reaching the last page marks it finished; mvn test passes."
+covers = ["R3"]
+after = ["2.1"]
+hitl = false
+risk = "low"
+refine = true

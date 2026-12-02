@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The owner imports, browses and deletes PDFs safely"
+description = "The owner imports PDFs into private R2 storage, sees only their own books, and deletes books that are not being read. A person provides R2 credentials and bucket CORS (see README)."
+verify = "Import a PDF and see it listed, try to delete a book that is being read and be refused, mark it done and delete it; mvn test passes."
+covers = ["R2"]
+after = ["1.1"]
+hitl = true
+risk = "medium"
+refine = true

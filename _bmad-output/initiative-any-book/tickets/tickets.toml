@@ -36,3 +36,10 @@ title = "Selected text is translated to Vietnamese"
 description = "Selecting text in the reader shows its Vietnamese translation in a floating box next to the selection."
 covers = ["R5"]
 after = [{ epic = 3, needs = "the reader's selectable text layer" }]
+
+[[epic]]
+id = 6
+slug = "epic-devops"
+title = "The app builds, ships and runs reliably"
+description = "CI on every push, container images, PostgreSQL instead of H2, and a repeatable deploy to a Linux server."
+covers = []

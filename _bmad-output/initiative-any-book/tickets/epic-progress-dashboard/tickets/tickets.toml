@@ -1,0 +1,11 @@
+[[entry]]
+id = 1
+type = "story"
+title = "The owner sees accurate reading progress"
+description = "The dashboard shows book counts, total reading time and the last 30 days of activity, matching what the reader recorded, and says so plainly when there is nothing yet or loading fails."
+verify = "Read in the reader, then see the same totals and today's activity on the dashboard; an empty library shows an empty state; mvn test passes."
+covers = ["R4"]
+after = ["3.1"]
+hitl = false
+risk = "low"
+refine = true
