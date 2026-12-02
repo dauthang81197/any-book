@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Book } from '../api'
 import { pdfjs } from '../pdf'
+import TitleEditor from '../TitleEditor'
 import TopicEditor from '../TopicEditor'
 
 const COVERS = ['#7a3b2e', '#2f5d62', '#5a4a78', '#8a6a2b', '#3b5b3a', '#6b3a55', '#3a4f7a', '#7a5230']
@@ -57,6 +58,16 @@ export default function Library() {
       await load()
     } catch (e) {
       setError((e as Error).message)
+    }
+  }
+
+  async function rename(b: Book, title: string) {
+    try {
+      const saved = await api.setTitle(b.id, title)
+      setBooks((all) => all.map((x) => (x.id === b.id ? { ...x, title: saved.title } : x)))
+    } catch (e) {
+      setError((e as Error).message)
+      throw e
     }
   }
 
@@ -168,7 +179,7 @@ export default function Library() {
                 <i>PDF</i>
                 <span>{b.title}</span>
               </Link>
-              <div className="t" title={b.title}>{b.title}</div>
+              <TitleEditor title={b.title} onSave={(t) => rename(b, t)} />
               <div className="bar">
                 <div style={{ width: `${pct}%` }} />
               </div>
